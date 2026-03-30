@@ -2,117 +2,333 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>動詞三態填空測驗</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>動詞三態測驗</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f5f4f0; color: #1a1a1a; min-height: 100vh; padding: 1.5rem 1rem; }
-  #app { max-width: 680px; margin: 0 auto; }
-  h1 { font-size: 20px; font-weight: 600; margin-bottom: 1.5rem; color: #111; }
-  .progress-bar-wrap { background: #e0ded8; border-radius: 99px; height: 6px; margin: 8px 0 6px; }
-  .progress-bar { background: #1D9E75; height: 6px; border-radius: 99px; transition: width 0.4s; }
-  .meta { display: flex; gap: 16px; font-size: 13px; color: #666; margin-bottom: 1.25rem; }
-  .meta b { color: #111; }
-  .card { background: #fff; border: 1px solid #e4e2dc; border-radius: 14px; padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
-  .verb-chip { display: inline-block; font-size: 12px; background: #e6f1fb; color: #185FA5; border-radius: 99px; padding: 2px 12px; margin-bottom: 12px; font-weight: 500; }
-  .sentence { font-size: 17px; line-height: 1.75; color: #111; margin-bottom: 1rem; }
-  .sentence b { color: #185FA5; font-weight: 600; }
-  .input-row { display: flex; gap: 8px; align-items: center; }
-  .answer-input { flex: 1; height: 40px; border: 1px solid #ccc; border-radius: 8px; padding: 0 14px; font-size: 15px; color: #111; background: #fff; outline: none; transition: border-color 0.15s, box-shadow 0.15s; }
-  .answer-input:focus { border-color: #1D9E75; box-shadow: 0 0 0 3px rgba(29,158,117,0.15); }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #f0ede8;
+    color: #111;
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Top bar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #fff;
+    border-bottom: 1px solid #e4e0d8;
+    padding: 12px 16px 10px;
+  }
+  .topbar-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .topbar-title { font-size: 15px; font-weight: 600; color: #111; }
+  .counter { font-size: 13px; color: #888; }
+  .progress-wrap { background: #edeae4; border-radius: 99px; height: 4px; }
+  .progress-fill { background: #1D9E75; height: 4px; border-radius: 99px; transition: width 0.4s; }
+
+  /* Stats row */
+  .stats-row {
+    display: flex;
+    gap: 8px;
+    padding: 10px 16px;
+  }
+  .stat-chip {
+    flex: 1;
+    background: #fff;
+    border-radius: 10px;
+    padding: 8px 0;
+    text-align: center;
+    border: 1px solid #e4e0d8;
+  }
+  .stat-num { font-size: 20px; font-weight: 700; line-height: 1; }
+  .stat-num.correct { color: #1D9E75; }
+  .stat-num.wrong { color: #e24b4a; }
+  .stat-num.remain { color: #888; }
+  .stat-label { font-size: 11px; color: #aaa; margin-top: 2px; }
+
+  /* Main content */
+  .main { flex: 1; padding: 12px 16px 120px; }
+
+  .verb-row { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+  .verb-pill {
+    display: inline-block;
+    background: #e8f4ff;
+    color: #185FA5;
+    border-radius: 99px;
+    padding: 4px 14px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .sentence-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 20px;
+    border: 1px solid #e4e0d8;
+    margin-bottom: 14px;
+  }
+  .sentence {
+    font-size: 17px;
+    line-height: 1.8;
+    color: #111;
+  }
+  .sentence b { color: #185FA5; font-weight: 700; }
+
+  .tense-card {
+    background: #fff;
+    border-radius: 14px;
+    border: 1px solid #e4e0d8;
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  .tense-table { width: 100%; border-collapse: collapse; }
+  .tense-table th {
+    padding: 8px 14px;
+    background: #f5f2ec;
+    font-size: 12px;
+    font-weight: 500;
+    color: #888;
+    text-align: left;
+    border-bottom: 1px solid #e4e0d8;
+  }
+  .tense-table td {
+    padding: 10px 14px;
+    font-size: 15px;
+    color: #111;
+  }
+  .tense-table .hl { color: #185FA5; font-weight: 600; }
+
+  .feedback-bar {
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .feedback-bar.correct { background: #e6f7ef; color: #0F6E56; }
+  .feedback-bar.wrong { background: #fdecea; color: #a32d2d; }
+  .feedback-icon { font-size: 20px; }
+
+  /* Bottom action bar */
+  .action-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: #fff;
+    border-top: 1px solid #e4e0d8;
+    padding: 12px 16px;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+  .input-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .answer-input {
+    flex: 1;
+    height: 48px;
+    border: 1.5px solid #ddd;
+    border-radius: 12px;
+    padding: 0 16px;
+    font-size: 16px;
+    color: #111;
+    background: #f9f8f5;
+    outline: none;
+    -webkit-appearance: none;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .answer-input:focus { border-color: #1D9E75; background: #fff; box-shadow: 0 0 0 3px rgba(29,158,117,0.12); }
   .answer-input.correct { border-color: #1D9E75; background: #f0faf5; color: #085041; }
-  .answer-input.wrong { border-color: #c0392b; background: #fff5f5; color: #a32d2d; }
-  .answer-input:disabled { cursor: not-allowed; }
-  .btn { height: 40px; padding: 0 18px; border-radius: 8px; border: 1px solid #ccc; background: #fff; color: #111; font-size: 14px; cursor: pointer; white-space: nowrap; transition: background 0.15s; font-family: inherit; }
-  .btn:hover { background: #f5f4f0; }
-  .btn:active { transform: scale(0.98); }
-  .btn-primary { background: #1D9E75; color: #fff; border-color: #1D9E75; }
-  .btn-primary:hover { background: #0F6E56; }
-  .btn-danger { background: #e24b4a; color: #fff; border-color: #e24b4a; }
-  .btn-danger:hover { background: #a32d2d; }
-  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-  .feedback { margin-top: 10px; font-size: 14px; padding: 9px 14px; border-radius: 8px; }
-  .feedback.correct { background: #eaf3de; color: #3b6d11; }
-  .feedback.wrong { background: #fcebeb; color: #a32d2d; }
-  .tense-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
-  .tense-table th { text-align: left; padding: 6px 10px; background: #f5f4f0; color: #666; font-weight: 500; border-bottom: 1px solid #e4e2dc; }
-  .tense-table td { padding: 7px 10px; border-bottom: 1px solid #e4e2dc; color: #111; }
-  .tense-table tr:last-child td { border-bottom: none; }
-  .tense-table .hl { font-weight: 600; color: #185FA5; }
-  .action-row { display: flex; gap: 8px; flex-wrap: wrap; }
-  .result-card { text-align: center; padding: 2.5rem 1.5rem; }
-  .score-big { font-size: 52px; font-weight: 700; color: #1D9E75; line-height: 1; }
-  .score-sub { font-size: 14px; color: #666; margin: 6px 0 1.75rem; }
-  .result-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-  .wrong-list-title { font-size: 14px; font-weight: 600; margin-bottom: 12px; color: #111; }
-  .wrong-item { padding: 9px 0; border-bottom: 1px solid #e4e2dc; font-size: 13px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-  .wrong-item:last-child { border-bottom: none; }
-  .tag-wrong { font-size: 11px; background: #fcebeb; color: #a32d2d; border-radius: 4px; padding: 1px 7px; }
-  .tag-ans { color: #185FA5; font-weight: 600; }
-  .tag-full { color: #888; font-size: 12px; }
-  .top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-  .mode-badge { display: inline-block; padding: 2px 12px; border-radius: 99px; font-size: 12px; font-weight: 500; background: #e6f1fb; color: #185FA5; }
-  .counter { font-size: 13px; color: #666; }
+  .answer-input.wrong { border-color: #e24b4a; background: #fff5f5; color: #a32d2d; }
+  .answer-input:disabled { opacity: 1; }
+
+  .btn-confirm {
+    height: 48px;
+    padding: 0 20px;
+    border-radius: 12px;
+    border: none;
+    background: #1D9E75;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    font-family: inherit;
+    transition: background 0.15s;
+  }
+  .btn-confirm:hover { background: #0F6E56; }
+  .btn-confirm:active { transform: scale(0.97); }
+  .btn-confirm:disabled { background: #b2d8cc; cursor: not-allowed; }
+
+  .bottom-row { display: flex; gap: 8px; }
+  .btn-next {
+    flex: 1;
+    height: 48px;
+    border-radius: 12px;
+    border: none;
+    background: #1D9E75;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s;
+  }
+  .btn-next:hover { background: #0F6E56; }
+  .btn-next:active { transform: scale(0.97); }
+  .btn-next:disabled { background: #ddd; color: #aaa; cursor: not-allowed; }
+  .btn-skip {
+    height: 48px;
+    padding: 0 20px;
+    border-radius: 12px;
+    border: 1.5px solid #ddd;
+    background: #fff;
+    color: #888;
+    font-size: 15px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn-skip:active { transform: scale(0.97); }
+  .btn-table {
+    height: 48px;
+    padding: 0 16px;
+    border-radius: 12px;
+    border: 1.5px solid #ddd;
+    background: #fff;
+    color: #555;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+  .btn-table:active { transform: scale(0.97); }
+
+  /* Result screen */
+  #result-section { display: none; padding: 24px 16px; flex-direction: column; align-items: center; }
+  #result-section.show { display: flex; }
+  .result-emoji { font-size: 56px; margin-bottom: 12px; }
+  .result-score { font-size: 48px; font-weight: 800; color: #1D9E75; line-height: 1; }
+  .result-sub { font-size: 15px; color: #888; margin: 6px 0 24px; }
+  .result-btns { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 360px; }
+  .btn-full {
+    width: 100%;
+    height: 52px;
+    border-radius: 14px;
+    border: none;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn-full.green { background: #1D9E75; color: #fff; }
+  .btn-full.red { background: #e24b4a; color: #fff; display: none; }
+  .btn-full.green:active, .btn-full.red:active { transform: scale(0.98); }
+
+  .wrong-section { width: 100%; margin-top: 20px; }
+  .wrong-section-title { font-size: 15px; font-weight: 600; margin-bottom: 12px; }
+  .wrong-item {
+    background: #fff;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    border: 1px solid #e4e0d8;
+  }
+  .wrong-verb { font-size: 12px; font-weight: 600; color: #e24b4a; margin-bottom: 4px; }
+  .wrong-ans { font-size: 15px; color: #185FA5; font-weight: 600; }
+  .wrong-full { font-size: 12px; color: #aaa; margin-top: 2px; }
+
   .hidden { display: none !important; }
 </style>
 </head>
 <body>
-<div id="app">
-  <h1>動詞三態填空測驗</h1>
 
-  <div id="quiz-section">
-    <div class="top-row">
-      <span id="mode-badge" class="mode-badge">全部題目</span>
-      <span class="counter" id="q-counter">第 1 題 / 共 100 題</span>
+<!-- Quiz -->
+<div id="quiz-section">
+  <div class="topbar">
+    <div class="topbar-row">
+      <span class="topbar-title" id="mode-label">動詞三態測驗</span>
+      <span class="counter" id="q-counter">1 / 100</span>
     </div>
-    <div class="progress-bar-wrap"><div class="progress-bar" id="prog" style="width:0%"></div></div>
-    <div class="meta">
-      <span>✓ 答對 <b id="score-correct">0</b></span>
-      <span>✗ 答錯 <b id="score-wrong">0</b></span>
-      <span>剩餘 <b id="score-remain">100</b></span>
+    <div class="progress-wrap">
+      <div class="progress-fill" id="prog" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-chip">
+      <div class="stat-num correct" id="sc">0</div>
+      <div class="stat-label">答對</div>
+    </div>
+    <div class="stat-chip">
+      <div class="stat-num wrong" id="sw">0</div>
+      <div class="stat-label">答錯</div>
+    </div>
+    <div class="stat-chip">
+      <div class="stat-num remain" id="sr">100</div>
+      <div class="stat-label">剩餘</div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="verb-row">
+      <span class="verb-pill" id="verb-chip"></span>
     </div>
 
-    <div class="card">
-      <div id="verb-chip" class="verb-chip"></div>
+    <div class="sentence-card">
       <div class="sentence" id="sentence"></div>
-      <div id="tense-table-wrap" class="hidden">
+    </div>
+
+    <div id="feedback-wrap"></div>
+
+    <div id="tense-wrap" class="hidden">
+      <div class="tense-card">
         <table class="tense-table">
           <tr><th>原形</th><th>過去式</th><th>過去分詞</th></tr>
           <tr><td id="t-base"></td><td id="t-past" class="hl"></td><td id="t-pp" class="hl"></td></tr>
         </table>
       </div>
-      <div class="input-row" style="margin-top:12px;">
-        <input type="text" id="ans-input" class="answer-input" placeholder="輸入答案..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
-        <button class="btn btn-primary" id="btn-check" onclick="checkAnswer()">確認</button>
-        <button class="btn" onclick="toggleTable()">三態表</button>
-      </div>
-      <div id="feedback" class="feedback hidden"></div>
-    </div>
-
-    <div class="action-row">
-      <button class="btn" id="btn-next" onclick="nextQ()" disabled>下一題 →</button>
-      <button class="btn" onclick="skipQ()">跳過</button>
     </div>
   </div>
 
-  <div id="result-section" class="hidden">
-    <div class="card result-card">
-      <div class="score-big" id="final-score"></div>
-      <div class="score-sub" id="final-label"></div>
-      <div class="result-btns">
-        <button class="btn btn-primary" onclick="restartAll()">重新全部練習</button>
-        <button class="btn btn-danger hidden" id="btn-retry-wrong" onclick="retryWrong()"></button>
+  <div class="action-bar">
+    <div id="input-area">
+      <div class="input-row">
+        <input type="text" id="ans-input" class="answer-input" placeholder="輸入答案..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+        <button class="btn-confirm" id="btn-check" onclick="checkAnswer()">確認</button>
       </div>
-    </div>
-    <div id="wrong-list" class="card hidden" style="margin-top:1rem;">
-      <div class="wrong-list-title">答錯的題目</div>
-      <div id="wrong-items"></div>
+      <div class="bottom-row">
+        <button class="btn-next" id="btn-next" onclick="nextQ()" disabled>下一題 →</button>
+        <button class="btn-skip" onclick="skipQ()">跳過</button>
+        <button class="btn-table" onclick="toggleTable()">三態表</button>
+      </div>
     </div>
   </div>
 </div>
 
+<!-- Result -->
+<div id="result-section">
+  <div class="result-emoji" id="result-emoji">🎉</div>
+  <div class="result-score" id="final-score"></div>
+  <div class="result-sub" id="final-sub"></div>
+  <div class="result-btns">
+    <button class="btn-full green" onclick="restartAll()">重新全部練習</button>
+    <button class="btn-full red" id="btn-retry" onclick="retryWrong()">錯題重練</button>
+  </div>
+  <div class="wrong-section" id="wrong-section" style="display:none;">
+    <div class="wrong-section-title">答錯的題目</div>
+    <div id="wrong-items"></div>
+  </div>
+</div>
+
 <script>
-const ALL_Q = [
+const ALL_Q=[
   {v:"arise",s:"Many complications have [B] from the new taxation laws recently.",past:"arose",pp:"arisen",need:"pp"},
   {v:"undertake",s:"The researchers [B] a comprehensive study on renewable energy last year.",past:"undertook",pp:"undertaken",need:"past"},
   {v:"shrink",s:"The natural habitat of the polar bear has [B] significantly over the past century.",past:"shrank",pp:"shrunk",need:"pp"},
@@ -215,76 +431,69 @@ const ALL_Q = [
   {v:"trigger",s:"The central bank's decision to raise interest rates immediately [B] a decline in consumer spending.",past:"triggered",pp:"triggered",need:"past"},
 ];
 
-let queue=[], wrongList=[], correct=0, wrong=0, answered=0, checked=false, isRetry=false, tableVisible=false;
+let queue=[],wrongList=[],correct=0,wrong=0,answered=0,checked=false,isRetry=false,tableVisible=false;
 
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function getCorrect(q){return q.need==='pp'?q.pp:q.past;}
 
 function init(qs,retry){
-  queue=[...qs]; wrongList=[]; correct=0; wrong=0; answered=0; isRetry=retry;
-  document.getElementById('score-correct').textContent=0;
-  document.getElementById('score-wrong').textContent=0;
-  document.getElementById('score-remain').textContent=queue.length;
-  document.getElementById('mode-badge').textContent=retry?'錯題重練':'全部題目';
-  document.getElementById('result-section').classList.add('hidden');
-  document.getElementById('quiz-section').classList.remove('hidden');
+  queue=[...qs];wrongList=[];correct=0;wrong=0;answered=0;isRetry=retry;
+  document.getElementById('sc').textContent=0;
+  document.getElementById('sw').textContent=0;
+  document.getElementById('sr').textContent=queue.length;
+  document.getElementById('mode-label').textContent=retry?'錯題重練':'動詞三態測驗';
+  document.getElementById('result-section').classList.remove('show');
+  document.getElementById('result-section').style.display='none';
+  document.getElementById('quiz-section').style.display='block';
   showQ();
 }
 
 function showQ(){
   if(!queue.length){showResult();return;}
   const q=queue[0];
-  checked=false; tableVisible=false;
-  document.getElementById('tense-table-wrap').classList.add('hidden');
-  document.getElementById('feedback').classList.add('hidden');
-  const input=document.getElementById('ans-input');
-  input.value=''; input.className='answer-input'; input.disabled=false;
+  checked=false;tableVisible=false;
+  document.getElementById('tense-wrap').classList.add('hidden');
+  document.getElementById('feedback-wrap').innerHTML='';
+  const inp=document.getElementById('ans-input');
+  inp.value='';inp.className='answer-input';inp.disabled=false;
   document.getElementById('btn-check').disabled=false;
   document.getElementById('btn-next').disabled=true;
   const total=isRetry?(wrongList.length+queue.length):ALL_Q.length;
   const done=isRetry?wrongList.length:(ALL_Q.length-queue.length);
-  document.getElementById('q-counter').textContent=`第 ${done+1} 題 / 共 ${total} 題`;
+  document.getElementById('q-counter').textContent=`${done+1} / ${total}`;
   document.getElementById('prog').style.width=(total?Math.round((done/total)*100):0)+'%';
   document.getElementById('verb-chip').textContent=q.v;
   document.getElementById('sentence').innerHTML=q.s.replace('[B]','<b>______</b>');
   document.getElementById('t-base').textContent=q.v;
   document.getElementById('t-past').textContent=q.past;
   document.getElementById('t-pp').textContent=q.pp;
-  input.focus();
+  setTimeout(()=>inp.focus(),100);
 }
-
-function getCorrect(q){return q.need==='pp'?q.pp:q.past;}
 
 function checkAnswer(){
   if(checked)return;
   const q=queue[0];
-  const input=document.getElementById('ans-input');
-  const userAns=input.value.trim().toLowerCase();
+  const inp=document.getElementById('ans-input');
+  const userAns=inp.value.trim().toLowerCase();
   const alts=getCorrect(q).toLowerCase().split('/').map(x=>x.trim());
   const isOk=alts.includes(userAns);
-  checked=true; input.disabled=true;
+  checked=true;inp.disabled=true;
   document.getElementById('btn-check').disabled=true;
   document.getElementById('btn-next').disabled=false;
-  const fb=document.getElementById('feedback');
-  fb.classList.remove('hidden','correct','wrong');
+  const fw=document.getElementById('feedback-wrap');
   if(isOk){
-    input.className='answer-input correct';
-    fb.className='feedback correct';
-    fb.textContent=`✓ 正確！答案是「${getCorrect(q)}」`;
-    correct++;
-    document.getElementById('score-correct').textContent=correct;
+    inp.className='answer-input correct';
+    fw.innerHTML=`<div class="feedback-bar correct"><span class="feedback-icon">✓</span><span>正確！答案是「${getCorrect(q)}」</span></div>`;
+    correct++;document.getElementById('sc').textContent=correct;
     queue.shift();
   } else {
-    input.className='answer-input wrong';
-    fb.className='feedback wrong';
-    fb.textContent=`✗ 答錯了。正確答案是「${getCorrect(q)}」`;
-    wrong++;
-    document.getElementById('score-wrong').textContent=wrong;
-    wrongList.push(q);
-    queue.shift();
+    inp.className='answer-input wrong';
+    fw.innerHTML=`<div class="feedback-bar wrong"><span class="feedback-icon">✗</span><span>答錯了，正確答案是「${getCorrect(q)}」</span></div>`;
+    wrong++;document.getElementById('sw').textContent=wrong;
+    wrongList.push(q);queue.shift();
   }
-  answered++;
-  document.getElementById('score-remain').textContent=queue.length;
-  document.getElementById('tense-table-wrap').classList.remove('hidden');
+  answered++;document.getElementById('sr').textContent=queue.length;
+  document.getElementById('tense-wrap').classList.remove('hidden');
   tableVisible=true;
 }
 
@@ -292,42 +501,45 @@ function nextQ(){showQ();}
 
 function skipQ(){
   if(checked){showQ();return;}
-  const q=queue.shift(); queue.push(q); showQ();
+  const q=queue.shift();queue.push(q);showQ();
 }
 
 function toggleTable(){
   tableVisible=!tableVisible;
-  document.getElementById('tense-table-wrap').classList.toggle('hidden',!tableVisible);
+  document.getElementById('tense-wrap').classList.toggle('hidden',!tableVisible);
 }
 
 function showResult(){
-  document.getElementById('quiz-section').classList.add('hidden');
-  document.getElementById('result-section').classList.remove('hidden');
-  document.getElementById('final-score').textContent=correct+' / '+answered;
+  document.getElementById('quiz-section').style.display='none';
+  const rs=document.getElementById('result-section');
+  rs.style.display='flex';rs.classList.add('show');
   const pct=answered?Math.round(correct/answered*100):0;
-  document.getElementById('final-label').textContent=
-    pct===100?'全對！太厲害了 🎉':
+  document.getElementById('result-emoji').textContent=pct===100?'🏆':pct>=80?'🎉':pct>=60?'💪':'📚';
+  document.getElementById('final-score').textContent=correct+' / '+answered;
+  document.getElementById('final-sub').textContent=
+    pct===100?'全對！完美表現！':
     pct>=80?`答對率 ${pct}%，表現優秀！`:
     pct>=60?`答對率 ${pct}%，繼續加油！`:
     `答對率 ${pct}%，建議多加練習！`;
-  const btn=document.getElementById('btn-retry-wrong');
+  const btn=document.getElementById('btn-retry');
   if(wrongList.length){
-    btn.classList.remove('hidden');
+    btn.style.display='block';
     btn.textContent=`錯題重練（${wrongList.length} 題）`;
     showWrongList();
   } else {
-    btn.classList.add('hidden');
-    document.getElementById('wrong-list').classList.add('hidden');
+    btn.style.display='none';
+    document.getElementById('wrong-section').style.display='none';
   }
 }
 
 function showWrongList(){
-  document.getElementById('wrong-list').classList.remove('hidden');
+  const ws=document.getElementById('wrong-section');
+  ws.style.display='block';
   document.getElementById('wrong-items').innerHTML=wrongList.map(q=>`
     <div class="wrong-item">
-      <span class="tag-wrong">${q.v}</span>
-      <span>正確答案：<span class="tag-ans">${getCorrect(q)}</span></span>
-      <span class="tag-full">${q.v} / ${q.past} / ${q.pp}</span>
+      <div class="wrong-verb">${q.v}</div>
+      <div class="wrong-ans">${getCorrect(q)}</div>
+      <div class="wrong-full">${q.v} &nbsp;/&nbsp; ${q.past} &nbsp;/&nbsp; ${q.pp}</div>
     </div>
   `).join('');
 }
